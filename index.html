@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clubi — La plataforma de gestión para clubes de golf privados</title>
+  <meta name="description" content="Clubi es la plataforma marca blanca con la que los socios de su club reservan tee times, clases y canchas, mientras el marshall y la dirección ven todo en tiempo real.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231C1917'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%23C9A227' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAFAF9;
+      --surface: #FFFFFF;
+      --ink: #1C1917;
+      --ink-soft: #44403C;
+      --ink-muted: #78716C;
+      --gold: #A16207;
+      --gold-soft: #F5EDD8;
+      --border: #E7E5E4;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.08);
+      --shadow-lg: 0 24px 60px -12px rgba(28, 25, 23, 0.18);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; line-height: 1.15; font-weight: 600; }
+
+    img, svg { max-width: 100%; display: block; }
+
+    a { color: inherit; }
+
+    .container { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .eyebrow::before { content: ""; width: 2rem; height: 1px; background: var(--gold); }
+
+    /* ---------- Botones ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      padding: 0.8rem 1.75rem;
+      border-radius: 999px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease), transform 220ms var(--ease);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: #000; }
+    .btn-ghost { border-color: var(--border); color: var(--ink); background: transparent; }
+    .btn-ghost:hover { border-color: var(--ink); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-gold:hover { background: #8a5306; }
+    .btn:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+    .btn:focus-visible { border-radius: 999px; }
+
+    /* ---------- Navegación ---------- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 250, 249, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 4.25rem;
+      gap: 1rem;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .logo span { color: var(--gold); }
+    .nav-links { display: none; gap: 2rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      transition: color 180ms var(--ease);
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav .btn { min-height: 44px; padding: 0.6rem 1.35rem; font-size: 0.88rem; }
+
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: 4.5rem 0 4rem; overflow: hidden; }
+    .hero-grid { display: grid; gap: 3.5rem; align-items: center; }
+    .hero-grid > *, .marca-grid > * { min-width: 0; }
+    .hero h1 { font-size: clamp(2.4rem, 5.5vw, 3.9rem); margin-bottom: 1.4rem; }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero p.lead { font-size: 1.15rem; color: var(--ink-soft); max-width: 34rem; margin-bottom: 2.2rem; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-bottom: 1.5rem; }
+    .hero-note { font-size: 0.85rem; color: var(--ink-muted); }
+
+    @media (min-width: 1024px) {
+      .hero { padding: 6.5rem 0 6rem; }
+      .hero-grid { grid-template-columns: 1.05fr 0.95fr; }
+    }
+
+    /* ---------- Mockup del tee sheet ---------- */
+    .mockup {
+      background: var(--ink);
+      border-radius: 22px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow-lg);
+      color: #E7E5E4;
+      max-width: 26rem;
+      margin-inline: auto;
+      transform: rotate(0.6deg);
+    }
+    .mockup-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(231, 229, 228, 0.15);
+      margin-bottom: 1rem;
+    }
+    .mockup-head strong { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; color: #fff; }
+    .mockup-head span { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #C9A227; }
+    .slot {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+    .slot + .slot { margin-top: 0.35rem; }
+    .slot time { font-variant-numeric: tabular-nums; font-weight: 600; color: #C9A227; min-width: 3.2rem; }
+    .slot .names { flex: 1; color: #D6D3D1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot .tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+    }
+    .slot--activo { background: rgba(201, 162, 39, 0.12); }
+    .tag--campo { background: rgba(134, 239, 172, 0.14); color: #86EFAC; }
+    .tag--tee { background: rgba(201, 162, 39, 0.18); color: #E7C55C; }
+    .tag--libre { background: rgba(231, 229, 228, 0.1); color: #A8A29E; }
+    .mockup-foot {
+      margin-top: 1.1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(231, 229, 228, 0.15);
+      font-size: 0.75rem;
+      color: #A8A29E;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .pulse {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #86EFAC;
+      animation: pulse 2.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(134, 239, 172, 0.5); }
+      50% { box-shadow: 0 0 0 6px rgba(134, 239, 172, 0); }
+    }
+
+    /* ---------- Secciones ---------- */
+    section { padding: 4.5rem 0; }
+    @media (min-width: 1024px) { section { padding: 6rem 0; } }
+    .section-head { max-width: 42rem; margin-bottom: 3rem; }
+    .section-head h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 1rem; }
+    .section-head p { color: var(--ink-soft); font-size: 1.05rem; }
+
+    /* ---------- El problema ---------- */
+    .problema { background: var(--surface); border-block: 1px solid var(--border); }
+    .cards { display: grid; gap: 1.25rem; }
+    @media (min-width: 768px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      transition: border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+    }
+    .card:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); }
+    .card .icon {
+      width: 44px; height: 44px;
+      border-radius: 11px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      margin-bottom: 1.1rem;
+    }
+    .card h3 { font-size: 1.2rem; margin-bottom: 0.6rem; }
+    .card p { font-size: 0.94rem; color: var(--ink-soft); }
+
+    /* ---------- La plataforma ---------- */
+    .roles { display: grid; gap: 1.25rem; }
+    @media (min-width: 768px) { .roles { grid-template-columns: repeat(3, 1fr); } }
+    .rol {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 2rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      transition: transform 260ms var(--ease), box-shadow 260ms var(--ease);
+    }
+    .rol:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .rol .rol-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .rol h3 { font-size: 1.35rem; }
+    .rol ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.25rem; }
+    .rol li { display: flex; gap: 0.6rem; font-size: 0.93rem; color: var(--ink-soft); }
+    .rol li svg { flex-shrink: 0; margin-top: 0.2rem; color: var(--gold); }
+
+    /* ---------- Marca blanca ---------- */
+    .marca { background: var(--ink); color: #E7E5E4; }
+    .marca .eyebrow { color: #C9A227; }
+    .marca .eyebrow::before { background: #C9A227; }
+    .marca-grid { display: grid; gap: 2.5rem; align-items: center; }
+    @media (min-width: 1024px) { .marca-grid { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+    .marca h2 { color: #fff; font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 1rem; }
+    .marca p { color: #D6D3D1; font-size: 1.02rem; }
+    .marca p + p { margin-top: 1rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .chip {
+      border: 1px solid rgba(201, 162, 39, 0.4);
+      color: #E7C55C;
+      border-radius: 999px;
+      padding: 0.5rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    /* ---------- Cómo funciona ---------- */
+    .pasos { display: grid; gap: 2rem; counter-reset: paso; }
+    @media (min-width: 768px) { .pasos { grid-template-columns: repeat(3, 1fr); } }
+    .paso { counter-increment: paso; position: relative; padding-top: 3.4rem; }
+    .paso::before {
+      content: "0" counter(paso);
+      position: absolute;
+      top: 0; left: 0;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 600;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+    .paso h3 { font-size: 1.25rem; margin-bottom: 0.55rem; }
+    .paso p { font-size: 0.94rem; color: var(--ink-soft); }
+
+    /* ---------- FAQ ---------- */
+    .faq { background: var(--surface); border-block: 1px solid var(--border); }
+    .faq-list { max-width: 46rem; }
+    details {
+      border-bottom: 1px solid var(--border);
+      padding: 1.15rem 0;
+    }
+    summary {
+      font-weight: 600;
+      font-size: 1.02rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      list-style: none;
+      min-height: 44px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      font-family: 'Inter', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 300;
+      color: var(--gold);
+      transition: transform 220ms var(--ease);
+      flex-shrink: 0;
+    }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { padding: 0.6rem 0 0.4rem; color: var(--ink-soft); font-size: 0.95rem; max-width: 40rem; }
+
+    /* ---------- CTA final ---------- */
+    .cierre { text-align: center; }
+    .cierre h2 { font-size: clamp(2rem, 5vw, 3.1rem); margin-bottom: 1.1rem; }
+    .cierre h2 em { font-style: italic; color: var(--gold); }
+    .cierre p { color: var(--ink-soft); max-width: 34rem; margin: 0 auto 2.2rem; font-size: 1.08rem; }
+
+    /* ---------- Footer ---------- */
+    footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
+    .footer-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+    @media (min-width: 768px) {
+      .footer-row { flex-direction: row; justify-content: space-between; text-align: left; }
+    }
+    .footer-row a { color: var(--ink-soft); text-decoration: none; }
+    .footer-row a:hover { color: var(--gold); }
+
+    /* ---------- Animaciones de entrada (solo con JS activo) ---------- */
+    html.js .reveal { opacity: 0; transform: translateY(22px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+    html.js .reveal.is-visible { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo" aria-label="Clubi, inicio">Clubi<span>.</span></a>
+      <nav aria-label="Navegación principal">
+        <ul class="nav-links">
+          <li><a href="#problema">El problema</a></li>
+          <li><a href="#plataforma">La plataforma</a></li>
+          <li><a href="#como-funciona">Cómo funciona</a></li>
+          <li><a href="#faq">Preguntas</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-gold" href="mailto:echeverriamartinezhernan@gmail.com?subject=Quiero%20una%20demo%20de%20Clubi">Agendar una demo</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== HERO ===================== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <p class="eyebrow">Gestión para clubes de golf privados</p>
+          <h1 id="hero-title">El tee sheet de su club, <em>en orden</em> y en tiempo real.</h1>
+          <p class="lead">Clubi es la plataforma con la que sus socios reservan tee times, clases y canchas desde su celular — mientras el marshall y la dirección ven cada salida al instante, con las reglas que su club decida.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="mailto:echeverriamartinezhernan@gmail.com?subject=Quiero%20una%20demo%20de%20Clubi">Agendar una demo</a>
+            <a class="btn btn-ghost" href="#plataforma">Conocer la plataforma</a>
+          </div>
+          <p class="hero-note">Diseñada en México, para clubes privados de socios.</p>
+        </div>
+
+        <div class="reveal" aria-hidden="true">
+          <div class="mockup">
+            <div class="mockup-head">
+              <strong>Salidas — Hoyo 1</strong>
+              <span>Vista del marshall</span>
+            </div>
+            <div class="slot slot--activo">
+              <time>7:30</time>
+              <span class="names">Fam. Garza · 4 jugadores</span>
+              <span class="tag tag--campo">En campo</span>
+            </div>
+            <div class="slot">
+              <time>7:42</time>
+              <span class="names">Sr. Elizondo · 2 jugadores</span>
+              <span class="tag tag--tee">En tee</span>
+            </div>
+            <div class="slot">
+              <time>7:54</time>
+              <span class="names">Dr. Villarreal · 3 jugadores</span>
+              <span class="tag tag--tee">Confirmado</span>
+            </div>
+            <div class="slot">
+              <time>8:06</time>
+              <span class="names">Disponible</span>
+              <span class="tag tag--libre">Libre</span>
+            </div>
+            <div class="slot">
+              <time>8:18</time>
+              <span class="names">Fam. Sada · 4 jugadores</span>
+              <span class="tag tag--tee">Confirmado</span>
+            </div>
+            <div class="mockup-foot">
+              <span class="pulse"></span>
+              Actualizado en tiempo real desde la caseta del starter
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PROBLEMA ===================== -->
+    <section class="problema" id="problema" aria-labelledby="problema-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">El problema</p>
+          <h2 id="problema-title">¿Las salidas de su campo aún viven en un chat de WhatsApp?</h2>
+          <p>En muchos clubes, el tee sheet depende de mensajes, llamadas y de la memoria del marshall. Eso le cuesta al club más de lo que parece.</p>
+        </div>
+        <div class="cards">
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h3>Sin control de la operación</h3>
+            <p>Nadie sabe con certeza quién sale, a qué hora ni con cuántos invitados. Los empalmes y los huecos en el tee sheet se descubren cuando ya ocurrieron.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <h3>Sin datos para la dirección</h3>
+            <p>¿Cuántas rondas se jugaron este mes? ¿Qué horarios se saturan? ¿Qué socios usan el campo? Sin registro, la dirección decide a ciegas.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <h3>Todo depende de una persona</h3>
+            <p>La operación descansa en la libreta y la memoria del marshall en turno. Si él no está, el club pierde el hilo — y el socio, la paciencia.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PLATAFORMA ===================== -->
+    <section id="plataforma" aria-labelledby="plataforma-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">La plataforma</p>
+          <h2 id="plataforma-title">Una sola plataforma, tres experiencias impecables.</h2>
+          <p>Clubi conecta al socio, al marshall y a la dirección sobre la misma información, cada uno con la vista que necesita.</p>
+        </div>
+        <div class="roles">
+          <article class="rol reveal">
+            <span class="rol-label">Para el socio</span>
+            <h3>Reservar desde el celular, sin llamadas</h3>
+            <ul>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Tee times, clases y canchas en tres toques, desde web o móvil.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Disponibilidad real del campo, sin esperar confirmación por teléfono.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Invitados y acompañantes registrados en la misma reserva.</li>
+            </ul>
+          </article>
+          <article class="rol reveal">
+            <span class="rol-label">Para el marshall</span>
+            <h3>Las salidas del día en una tableta</h3>
+            <ul>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>El tee sheet completo, en tiempo real, sin libreta ni radio.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Marca salidas, retrasos y no-shows con un toque.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>El ritmo del campo bajo control desde la caseta del starter.</li>
+            </ul>
+          </article>
+          <article class="rol reveal">
+            <span class="rol-label">Para la dirección</span>
+            <h3>Reglas propias y datos de verdad</h3>
+            <ul>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Anticipación, intervalos y horarios configurados por el club — no por el software.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Rondas jugadas, ocupación por horario y uso por socio, siempre disponibles.</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Transparencia total: las mismas reglas para todos los socios.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MARCA BLANCA ===================== -->
+    <section class="marca" aria-labelledby="marca-title">
+      <div class="container marca-grid">
+        <div class="reveal">
+          <p class="eyebrow">Marca blanca</p>
+          <h2 id="marca-title">La app de <em style="color:#E7C55C; font-style:italic;">su</em> club, no la nuestra.</h2>
+          <p>Sus socios verán el nombre, el escudo y los colores de su club — no una app genérica. Clubi es la tecnología detrás; el protagonista es su institución.</p>
+          <p>Cada club configura sus propias reglas de juego: días de anticipación para reservar, intervalos entre salidas, horarios por temporada y políticas de invitados.</p>
+        </div>
+        <div class="chips reveal" role="list" aria-label="Aspectos personalizables">
+          <span class="chip" role="listitem">Escudo y colores del club</span>
+          <span class="chip" role="listitem">Reglas de anticipación</span>
+          <span class="chip" role="listitem">Intervalos entre salidas</span>
+          <span class="chip" role="listitem">Horarios por temporada</span>
+          <span class="chip" role="listitem">Políticas de invitados</span>
+          <span class="chip" role="listitem">Clases y canchas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CÓMO FUNCIONA ===================== -->
+    <section id="como-funciona" aria-labelledby="como-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Cómo funciona</p>
+          <h2 id="como-title">De la libreta al tiempo real, en tres pasos.</h2>
+        </div>
+        <div class="pasos">
+          <div class="paso reveal">
+            <h3>El club define sus reglas</h3>
+            <p>Junto con su equipo configuramos anticipación, intervalos, horarios y políticas. La plataforma se adapta al reglamento del club, no al revés.</p>
+          </div>
+          <div class="paso reveal">
+            <h3>Los socios empiezan a reservar</h3>
+            <p>Acompañamos el arranque con los socios y el personal. Reservar toma menos de un minuto, desde cualquier dispositivo.</p>
+          </div>
+          <div class="paso reveal">
+            <h3>El club ve todo en tiempo real</h3>
+            <p>El marshall opera desde su tableta y la dirección consulta ocupación, rondas y uso del campo cuando lo necesite.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FAQ ===================== -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Preguntas frecuentes</p>
+          <h2 id="faq-title">Lo que los directores de club nos preguntan.</h2>
+        </div>
+        <div class="faq-list reveal">
+          <details>
+            <summary>¿Nuestros socios mayores podrán usarla?</summary>
+            <p>Sí. La experiencia del socio está diseñada para tomar tres toques: elegir día, elegir horario, confirmar. Y quien prefiera llamar a recepción puede seguir haciéndolo — el personal registra la reserva en la misma plataforma, para que el tee sheet nunca se fragmente.</p>
+          </details>
+          <details>
+            <summary>¿Qué pasa con la operación actual del marshall?</summary>
+            <p>El marshall no pierde el control: lo gana. Su tableta muestra las salidas del día en tiempo real y le permite marcar salidas, retrasos y no-shows. Deja de depender de la libreta, no de su criterio.</p>
+          </details>
+          <details>
+            <summary>¿El club puede mantener sus propias reglas de reservación?</summary>
+            <p>Ese es el corazón de Clubi. Días de anticipación, intervalos entre salidas, horarios por temporada, límites de invitados: cada regla la define el club y la plataforma la aplica de forma pareja para todos los socios.</p>
+          </details>
+          <details>
+            <summary>¿Cuánto tarda la implementación?</summary>
+            <p>La configuración inicial se hace en sesiones de trabajo con su equipo y el arranque es acompañado. El objetivo: que el club vea su primer tee sheet en tiempo real en semanas, no meses. En la demo revisamos el plan exacto para su club.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CTA FINAL ===================== -->
+    <section class="cierre" aria-labelledby="cierre-title">
+      <div class="container reveal">
+        <h2 id="cierre-title">Su campo merece un tee sheet <em>a su altura</em>.</h2>
+        <p>Agende una demostración de 30 minutos y vea cómo se vería Clubi con el escudo y las reglas de su club.</p>
+        <a class="btn btn-gold" href="mailto:echeverriamartinezhernan@gmail.com?subject=Quiero%20una%20demo%20de%20Clubi">Agendar una demo</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <a href="#" class="logo" style="font-size:1.2rem;">Clubi<span>.</span></a>
+      <p>Plataforma de gestión para clubes de golf privados · México</p>
+      <a href="mailto:echeverriamartinezhernan@gmail.com">echeverriamartinezhernan@gmail.com</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var items = document.querySelectorAll('.reveal');
+      if (reduced || !('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('is-visible'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+      items.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</body>
+</html>
